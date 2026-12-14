@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salience SDK Architecture</title>
+<meta name="claude:search" content="An architecture brief for offering a salience-based memory engine as an SDK and hosted service. It compares three deployment modes (embedded library, self-hosted Docker, managed cloud API), shows the request flow, the internal layers, and how many servers and roughly what monthly cost each growth stage needs. Laid out like an engineering datasheet with diagrams and tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an architecture decision brief for founders and engineers
+   IDEA an engineering datasheet: title strip, exact panels, specs in tables
+   PICTURE three deployment modes drawn side by side, showing where our boundary sits
+   COLOUR white ground, black ink, cobalt #1240e0 strip and marks, pale #eef2ff zones, orange for "start here"
+   TYPE Space Grotesk 600 display + Inter text
+   LAYOUT cobalt strip with finding and four figures; three mode panels in a row (stack on phone); then sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e7ebf7);--mute:light-dark(#4a5266,#a3acc4);--cob:light-dark(#1240e0,#7d97ff);--pale:light-dark(#eef2ff,#131a33);--line:light-dark(#cfd6ea,#2a3356);--org:light-dark(#e2640a,#ff9a4d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:600;margin-bottom:10px;text-wrap:balance}
+h3{font-size:18px;font-weight:600}
+p{margin:0 0 12px;max-width:70ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.strip{background:#1240e0;color:#fff}
+.strip p{color:#dfe6ff;font-size:18px;margin-top:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:1px;background:rgba(255,255,255,.25);margin-top:28px;border:1px solid rgba(255,255,255,.25)}
+.figs div{background:#1240e0;padding:14px 16px}
+.figs b{display:block;font:700 clamp(26px,3vw,36px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.figs span{font-size:14px;color:#dfe6ff}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;white-space:nowrap}
+nav a{color:var(--cob);text-decoration:none;flex:none}
+nav a:hover,nav a:focus-visible{text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.mode{border:1px solid var(--line);padding:16px;display:flex;flex-direction:column}
+.mode.start{border-color:var(--org);border-width:2px}
+.mode h3 span{color:var(--mute);font-weight:500}
+.mode svg{width:100%;height:auto;margin:12px 0;color:var(--ink)}
+.mode .n{font:700 40px/1 "Space Grotesk",sans-serif;color:var(--cob)}
+.mode.start .n{color:var(--org)}
+.mode .who{font-size:14px;color:var(--mute);margin-bottom:8px}
+.mode p{font-size:15px;margin:0 0 6px}
+.mode .tag{margin-top:auto;padding-top:10px;font-size:14px;font-weight:600}
+.box{fill:var(--bg);stroke:currentColor;stroke-width:1.4}
+.zone{fill:var(--pale);stroke:var(--line);stroke-width:1.4}
+.zone.o{stroke:var(--org);stroke-width:2}
+.zone.c{stroke:var(--cob);stroke-width:2}
+svg text{font:13px Inter,sans-serif;fill:currentColor;paint-order:stroke;stroke:var(--pale);stroke-width:4px}
+svg text.in{stroke:var(--bg)}
+svg text.zl{font-weight:600;fill:var(--mute)}
+svg .ar{stroke:currentColor;stroke-width:1.4;fill:none}
+svg .ar.c{stroke:var(--cob)}
+svg .dash{stroke-dasharray:5 4}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:start}
+.panel{background:var(--pale);border:1px solid var(--line);padding:18px}
+pre{background:var(--pale);border:1px solid var(--line);padding:14px;font:13.5px/1.5 ui-monospace,Consolas,monospace;margin:0}
+code{overflow-wrap:anywhere}
+.copy{float:right;font:600 14px Inter,sans-serif;min-height:36px;padding:6px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.copy:focus-visible{outline:2px solid var(--cob)}
+.scroll{overflow-x:auto}
+.flow{min-width:640px}
+.flow svg{width:100%;height:auto;color:var(--ink)}
+.flow text{stroke:var(--bg)}
+.layers{display:grid;gap:8px}
+.layer{display:grid;grid-template-columns:10em minmax(0,1fr);border:1px solid var(--line)}
+.layer b{background:var(--cob);color:#fff;padding:12px 14px;font-family:"Space Grotesk",sans-serif}
+.layer div{padding:12px 14px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td.r,th.r{text-align:right;white-space:nowrap}
+.cost{display:grid;gap:10px;margin-top:6px}
+.crow{display:grid;grid-template-columns:9em minmax(0,1fr) 8.5em;gap:12px;align-items:center;font-size:15px}
+.track{position:relative;height:22px;background:var(--pale);border:1px solid var(--line)}
+.rng{position:absolute;top:0;bottom:0;background:var(--cob)}
+.crow .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--mute)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.step{border-top:3px solid var(--cob);padding-top:12px}
+.step.o{border-color:var(--org)}
+.step b{font-family:"Space Grotesk",sans-serif;font-size:18px;display:block;margin-bottom:6px}
+ul{padding-left:20px;margin:0 0 12px}
+li{margin-bottom:6px}
+.sec{border-top:1px solid var(--line)}
+@media(max-width:900px){.modes,.grid3{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.crow{grid-template-columns:minmax(0,1fr) 7.5em}.crow .track{grid-column:1/-1;grid-row:2}.layer{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band strip">
+  <div class="wrap">
+    <h1>Salience SDK: start with zero servers, host only when customers pay for it</h1>
+    <p>The engine is pure local code, so the SDK runs inside each customer's app. We sell ranked context, not LLM calls. We run servers only when a customer wants us to hold their data.</p>
+    <div class="figs">
+      <div><b>0</b><span>servers we run for the SDK at launch</span></div>
+      <div><b>4–6</b><span>machines for a managed cloud API</span></div>
+      <div><b>≈ $200–420</b><span>per month at that stage (estimate)</span></div>
+      <div><b>$0</b><span>LLM cost to us: customers call their own model</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#modes">Deployment modes</a><a href="#flow">Request flow</a><a href="#api">SDK calls</a><a href="#layers">Layers</a><a href="#stages">Servers by stage</a><a href="#capacity">Capacity</a><a href="#security">Must-haves</a><a href="#pricing">Pricing</a><a href="#plan">Recommendation</a>
+</nav>
+
+<section class="band" id="modes">
+  <div class="wrap">
+    <h2>One engine, three ways to deploy it; the difference is where our boundary sits</h2>
+    <p>Build them in this order. The same core runs in all three, so the engine is written once.</p>
+    <div class="modes">
+      <article class="mode start">
+        <h3>A. Embedded library <span>npm / pip</span></h3>
+        <svg viewBox="0 0 300 260" role="img" aria-label="Mode A: the SDK and its local store live entirely inside the customer's app">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <rect class="zone o" x="6" y="6" width="288" height="248" rx="10"/>
+          <rect class="box" x="50" y="20" width="200" height="40" rx="6"/><text class="in" x="150" y="45" text-anchor="middle">Their app code</text>
+          <line class="ar" x1="150" y1="60" x2="150" y2="98" marker-end="url(#ah)"/><text x="160" y="84">in-process call</text>
+          <rect class="box" x="50" y="100" width="200" height="40" rx="6"/><text class="in" x="150" y="125" text-anchor="middle">Salience SDK</text>
+          <line class="ar" x1="150" y1="140" x2="150" y2="178" marker-end="url(#ah)"/><text x="160" y="164">reads / writes</text>
+          <rect class="box" x="50" y="180" width="200" height="40" rx="6"/><text class="in" x="150" y="205" text-anchor="middle">SQLite / IndexedDB</text>
+          <text class="zl" x="286" y="245" text-anchor="end">Customer's app</text>
+        </svg>
+        <div class="n">0</div><div class="who">servers we run</div>
+        <p>Developer installs <code>@salience/core</code>. Memories, embeddings and scoring stay on their side; data never reaches us.</p>
+        <div class="tag" style="color:var(--org)">Start here (months 0–3)</div>
+      </article>
+      <article class="mode">
+        <h3>B. Self-hosted server <span>Docker</span></h3>
+        <svg viewBox="0 0 300 260" role="img" aria-label="Mode B: the customer runs our server image and their own database in their cloud">
+          <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <rect class="zone" x="6" y="6" width="288" height="248" rx="10"/>
+          <rect class="box" x="50" y="20" width="200" height="40" rx="6"/><text class="in" x="150" y="45" text-anchor="middle">Their app</text>
+          <line class="ar" x1="150" y1="60" x2="150" y2="98" marker-end="url(#ah2)"/><text x="160" y="84">HTTP (private)</text>
+          <rect class="box" x="50" y="100" width="200" height="40" rx="6"/><text class="in" x="150" y="125" text-anchor="middle">salience-server</text>
+          <line class="ar" x1="150" y1="140" x2="150" y2="178" marker-end="url(#ah2)"/><text x="160" y="164">reads / writes</text>
+          <rect class="box" x="50" y="180" width="200" height="40" rx="6"/><text class="in" x="150" y="205" text-anchor="middle">Their Postgres</text>
+          <text class="zl" x="286" y="245" text-anchor="end">Customer's cloud</text>
+        </svg>
+        <div class="n">0</div><div class="who">servers we run</div>
+        <p>The same engine wrapped as a REST server. Enterprises run it inside their own network, which they usually prefer.</p>
+        <div class="tag">Months 3–6; sold as licence + support</div>
+      </article>
+      <article class="mode">
+        <h3>C. Managed cloud API <span>we host</span></h3>
+        <svg viewBox="0 0 300 260" role="img" aria-label="Mode C: the customer's app calls our API over HTTPS; servers and database live in our cloud">
+          <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+          <rect class="box" x="50" y="20" width="200" height="40" rx="6"/><text class="in" x="150" y="45" text-anchor="middle">Their app</text>
+          <rect class="zone c" x="6" y="84" width="288" height="170" rx="10"/>
+          <line class="ar c" x1="150" y1="60" x2="150" y2="98" marker-end="url(#ah3)"/><text class="in" x="160" y="76">HTTPS + API key</text>
+          <rect class="box" x="50" y="100" width="200" height="40" rx="6"/><text class="in" x="150" y="125" text-anchor="middle">API servers ×2</text>
+          <line class="ar" x1="150" y1="140" x2="150" y2="178" marker-end="url(#ah3)"/><text x="160" y="164">per-tenant rows</text>
+          <rect class="box" x="50" y="180" width="200" height="40" rx="6"/><text class="in" x="150" y="205" text-anchor="middle">Postgres · Redis · worker</text>
+          <text class="zl" x="286" y="245" text-anchor="end">Our cloud</text>
+        </svg>
+        <div class="n">4–6</div><div class="who">machines we run</div>
+        <p>For startups that don't want to run anything. Build it only when 5–10 developers ask to be hosted.</p>
+        <div class="tag" style="color:var(--cob)">After demand; usage billing</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="flow">
+  <div class="wrap">
+    <h2>We sell ranked context; the customer's LLM call never passes through us</h2>
+    <p>This keeps our costs near zero, avoids reselling AI subscriptions, and makes the product genuinely model-independent.</p>
+    <figure style="margin:18px 0 0">
+      <div class="scroll"><div class="flow">
+      <svg viewBox="0 0 900 260" role="img" aria-label="The app sends remember, context and feedback calls to Salience, and calls its own LLM directly">
+        <defs><marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <rect class="box" x="20" y="40" width="180" height="170" rx="8"/><text class="in" x="110" y="130" text-anchor="middle">Customer app</text>
+        <rect class="zone c" x="360" y="40" width="180" height="170" rx="8"/><text x="450" y="122" text-anchor="middle" style="font-weight:600">Salience</text><text x="450" y="142" text-anchor="middle">score · rank · budget</text>
+        <rect class="box" x="700" y="40" width="180" height="170" rx="8"/><text class="in" x="790" y="122" text-anchor="middle">Their LLM</text><text class="in" x="790" y="142" text-anchor="middle">OpenAI / Claude / local</text>
+        <line class="ar" x1="200" y1="72" x2="358" y2="72" marker-end="url(#af)"/><text x="280" y="64" text-anchor="middle">1 remember</text>
+        <line class="ar" x1="200" y1="108" x2="358" y2="108" marker-end="url(#af)"/><text x="280" y="100" text-anchor="middle">2 context(query)</text>
+        <line class="ar c" x1="360" y1="144" x2="202" y2="144" marker-end="url(#af)"/><text x="280" y="136" text-anchor="middle">ranked + S + why</text>
+        <line class="ar" x1="200" y1="182" x2="358" y2="182" marker-end="url(#af)"/><text x="280" y="174" text-anchor="middle">4 feedback</text>
+        <polyline class="ar dash" points="110,210 110,240 790,240 790,212" marker-end="url(#af)"/>
+        <text class="in" x="450" y="232" text-anchor="middle">3 prompt + context → answer (direct, not via us)</text>
+      </svg>
+      </div></div>
+      <figcaption class="note">Steps 1, 2 and 4 are the whole product surface. Step 3 is the customer's own model call, paid by them.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band sec" id="api">
+  <div class="wrap two">
+    <div>
+      <h2>The SDK is five calls</h2>
+      <p>The same interface works in every mode: swap <code>sqliteStore()</code> for <code>remote({ apiKey })</code> and nothing else changes.</p>
+      <p><code>context()</code> returns each item's score and six factors, so every retrieval can be explained, which is the product's main differentiator.</p>
+      <p class="note">TypeScript first, because the existing <code>salience.js</code> already is JavaScript. A Python port follows, since most AI developers use Python. A shared "golden test" file keeps both scoring identically.</p>
+    </div>
+    <div>
+      <button class="copy" id="copyBtn" type="button">Copy</button>
+<pre id="code"><code>const s = new Salience({ store: sqliteStore('./mem.db') })
+//       or new Salience({ store: remote({ apiKey }) })
+
+await s.remember({ text, category, importance, deadline, source })
+
+const ctx = await s.context({ query, objective, budgetTokens: 2000 })
+// → { items: [{ text, S, factors: {R,T,I,N,U,C}, why }],
+//     tokens, retrievalId, engineVersion }
+
+await s.feedback({ retrievalId, used: ['m1','m4'], outcome: 'good' })
+
+await s.export()   // portable format: the user owns their data</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="layers">
+  <div class="wrap">
+    <h2>Three internal layers, shared by every mode</h2>
+    <div class="layers">
+      <div class="layer"><b>Core</b><div>Pure logic with no I/O, which is today's <code>salience.js</code>: scoring, ranking, context budget optimizer, conflict detection, feedback weight learning.</div></div>
+      <div class="layer"><b>Adapters</b><div>Storage: IndexedDB · SQLite · Postgres + pgvector. Embeddings: local MiniLM (ONNX) · vectors the customer supplies · optional hosted embeddings.</div></div>
+      <div class="layer"><b>Transports</b><div>In-process for mode A · REST/HTTP server for modes B and C.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="stages">
+  <div class="wrap">
+    <h2>Servers grow only with paying demand</h2>
+    <div class="cost" aria-label="Estimated monthly cost range by stage">
+      <div class="crow"><span>Stage 0 · beta</span><div class="track"><div class="rng" style="left:0;width:4.8%"></div></div><span class="v">$0–20</span></div>
+      <div class="crow"><span>Stage 1 · licences</span><div class="track"><div class="rng" style="left:4.8%;width:13%"></div></div><span class="v">$20–75</span></div>
+      <div class="crow"><span>Stage 2 · managed API</span><div class="track"><div class="rng" style="left:47.6%;width:52.4%"></div></div><span class="v">$200–420</span></div>
+      <div class="crow"><span>Stage 3 · enterprise</span><div class="track"></div><span class="v">customer hosts</span></div>
+    </div>
+    <p class="note" style="margin-top:10px">Monthly estimates from typical managed-service list prices; not quotes. They exclude salaries and marketing.</p>
+
+    <div class="grid3" style="margin-top:26px">
+      <div class="step o"><b>Stage 0 · now to month 3</b>
+        <ul><li>Website + docs: static hosting (Cloudflare Pages / Vercel)</li><li>Packages: npm, PyPI, GitHub</li><li>Model files bundled or on a CDN</li><li>Payments: Stripe, no server</li></ul>
+        <p><b style="display:inline;font-size:16px">0 servers</b></p></div>
+      <div class="step"><b>Stage 1 · months 3–9</b>
+        <ul><li>Licence + account API: 1 serverless function</li><li>Encrypted sync relay: object storage holding blobs it <em>cannot read</em></li><li>Small managed Postgres for accounts</li></ul>
+        <p><b style="display:inline;font-size:16px">1 serverless app + 1 small DB</b></p></div>
+      <div class="step"><b>Stage 3 · enterprise</b>
+        <ul><li>Customers run the Docker/Helm package (mode B) in their own cloud</li><li>Larger volume: move to Kubernetes with autoscaling</li><li>EU region for data residency</li><li>Single-tenant database for large accounts</li></ul></div>
+    </div>
+
+    <h3 style="margin:30px 0 10px">Stage 2: managed API for developers, only after demand</h3>
+    <table class="stack">
+      <thead><tr><th>Component</th><th class="r">Count</th><th>Size</th><th>Role</th><th class="r">≈ $/month</th></tr></thead>
+      <tbody>
+        <tr><td>Load balancer</td><td class="r">1</td><td>managed</td><td>TLS, routing</td><td class="r">$0–20</td></tr>
+        <tr><td>API servers</td><td class="r">2</td><td>2 vCPU / 4 GB</td><td>Auth, rate limits, remember(), context(), scoring; stateless</td><td class="r">$40–80</td></tr>
+        <tr><td>Embedding worker</td><td class="r">1</td><td>4 vCPU, CPU only</td><td>Embeddings, imports, backfill from the queue</td><td class="r">$40–80</td></tr>
+        <tr><td>Postgres + pgvector</td><td class="r">1 + replica</td><td>4 GB RAM, 100 GB</td><td>Memories, vectors, tenants, usage</td><td class="r">$100–200</td></tr>
+        <tr><td>Redis</td><td class="r">1</td><td>small, managed</td><td>Cache + job queue</td><td class="r">$15–30</td></tr>
+        <tr><td>Logs / monitoring</td><td class="r">SaaS</td><td>free tiers</td><td>Errors, latency, usage metering</td><td class="r">$0–30</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band sec" id="capacity">
+  <div class="wrap two">
+    <div>
+      <h2>Few servers suffice because scoring is arithmetic, not AI</h2>
+      <p>The expensive part of AI is the LLM call, and the customer pays for that. Ranking is pure maths; the only model we run is a small embedding model that runs well on CPU. That is why the business plan's 80%+ margin fits this design.</p>
+    </div>
+    <table class="stack">
+      <thead><tr><th>Work</th><th>Cost (approx.)</th></tr></thead>
+      <tbody>
+        <tr><td>Score + rank 10,000 memories</td><td>a few milliseconds of CPU</td></tr>
+        <tr><td>Embed one memory (MiniLM, CPU)</td><td>5–20 ms; a 4-vCPU worker ≈ 200–500/s</td></tr>
+        <tr><td>Storage per memory</td><td>384 × 4 B ≈ 1.5 KB vector + text ≈ 2–3 KB</td></tr>
+        <tr><td>10,000 users × 5,000 memories</td><td>≈ 100–150 GB, one Postgres</td></tr>
+        <tr><td>Vector search (pgvector HNSW)</td><td>under 50 ms on millions of rows</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band sec" id="security">
+  <div class="wrap">
+    <h2>Serving other companies requires six guarantees from day one of hosting</h2>
+    <div class="grid3">
+      <div class="panel"><h3>Tenant isolation</h3><p>Every row carries <code>tenant_id</code>, enforced by Postgres row-level security; API keys per project.</p></div>
+      <div class="panel"><h3>Encryption</h3><p>At rest and in transit (TLS). Customer-managed keys for enterprise.</p></div>
+      <div class="panel"><h3>Data rights</h3><p>Export, hard delete, and "no training on customer data" in the terms.</p></div>
+      <div class="panel"><h3>Metering</h3><p>Rate limits and usage counts per API key; this is also the billing source.</p></div>
+      <div class="panel"><h3>Versioned scoring</h3><p>Every <code>context()</code> reply includes <code>engineVersion</code> and its weights, so results can be reproduced and explained.</p></div>
+      <div class="panel"><h3>Compliance, later</h3><p>SOC 2 and a data processing agreement when enterprise deals require them, not before.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="pricing">
+  <div class="wrap">
+    <h2>Each mode has its own way to charge</h2>
+    <table class="stack">
+      <thead><tr><th>Mode</th><th>How we charge</th><th>Who buys</th></tr></thead>
+      <tbody>
+        <tr><td>A. Embedded</td><td>Free open-source core; paid Pro modules (learning, conflict detection, budget optimizer) or a commercial licence</td><td>Developers, AI startups</td></tr>
+        <tr><td>B. Self-hosted</td><td>Annual licence + support</td><td>Enterprises</td></tr>
+        <tr><td>C. Managed API</td><td>Free tier, then per stored memory + per 1,000 <code>context()</code> calls</td><td>Startups that don't want ops</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band sec" id="plan">
+  <div class="wrap">
+    <h2>Recommendation: package the core, prove it, and host last</h2>
+    <div class="grid3">
+      <div class="step o"><b>Months 0–3</b><p>Extract <code>salience.js</code> into an npm package with SQLite and IndexedDB adapters. Publish it with the benchmark results. Zero servers.</p></div>
+      <div class="step"><b>Months 3–6</b><p>Wrap the same core in a small REST server and Docker image (mode B). Still zero servers of ours, and it is most of mode C already.</p></div>
+      <div class="step"><b>When 5–10 devs ask</b><p>Deploy Stage 2: about 5 machines, about $200–420 a month, billed by usage from the first customer.</p></div>
+    </div>
+    <p class="note" style="margin-top:20px">Server sizes and costs are planning estimates, not quotes. Nothing here has been load-tested yet; measure before committing to a hosted tier.</p>
+  </div>
+</section>
+
+<script>
+{
+  const btn = document.getElementById('copyBtn');
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(document.getElementById('code').textContent); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Select and copy'; }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+  });
+}
+</script>
+</body>
+</html>

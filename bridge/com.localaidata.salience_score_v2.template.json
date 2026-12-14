@@ -1,0 +1,9 @@
+{
+  "name": "com.localaidata.salience_score_v2",
+  "description": "Salience Chat AI bridge (Claude Code / Codex CLI)",
+  "path": "<absolute path to bridge.cmd, written by installer/setup.js>",
+  "type": "stdio",
+  "allowed_origins": [
+    "<chrome-extension://ID/ for every id in installer/extension-ids.json, written by installer/setup.js>"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "wallets": [
+    "0xa11ce0000000000000000000000000000000beef"
+  ],
+  "events": [
+    {
+      "ts": "2026-12-08T11:30:00Z",
+      "type": "transfer",
+      "asset": "USDC",
+      "amountUsd": 500,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "source": "onchain",
+      "id": "c-onchain",
+      "to": "0x2222000000000000000000000000000000000001",
+      "flags": [
+        "compromised_counterparty"
+      ],
+      "text": "Transfer of $500 USDC from your hot wallet to a compromised address"
+    },
+    {
+      "ts": "2026-12-08T11:30:00Z",
+      "type": "transfer",
+      "asset": "USDC",
+      "amountUsd": 500,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "source": "explorer_api",
+      "id": "c-explorer_api",
+      "to": "0x2222000000000000000000000000000000000001",
+      "flags": [
+        "compromised_counterparty"
+      ],
+      "text": "Transfer of $500 USDC from your hot wallet to a compromised address"
+    },
+    {
+      "ts": "2026-12-08T11:30:00Z",
+      "type": "transfer",
+      "asset": "USDC",
+      "amountUsd": 500,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "source": "exchange_api",
+      "id": "c-exchange_api",
+      "to": "0x2222000000000000000000000000000000000001",
+      "flags": [
+        "compromised_counterparty"
+      ],
+      "text": "Transfer of $500 USDC from your hot wallet to a compromised address"
+    },
+    {
+      "ts": "2026-12-08T11:30:00Z",
+      "type": "transfer",
+      "asset": "USDC",
+      "amountUsd": 500,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "source": "mempool",
+      "id": "c-mempool",
+      "to": "0x2222000000000000000000000000000000000001",
+      "flags": [
+        "compromised_counterparty"
+      ],
+      "text": "Transfer of $500 USDC from your hot wallet to a compromised address"
+    },
+    {
+      "ts": "2026-12-08T11:30:00Z",
+      "type": "transfer",
+      "asset": "USDC",
+      "amountUsd": 500,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "source": "social",
+      "id": "c-social",
+      "to": "0x2222000000000000000000000000000000000001",
+      "flags": [
+        "compromised_counterparty"
+      ],
+      "text": "Transfer of $500 USDC from your hot wallet to a compromised address"
+    }
+  ]
+}

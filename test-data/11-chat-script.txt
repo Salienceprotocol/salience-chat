@@ -1,0 +1,77 @@
+CHAT SCRIPT - memory salience test
+==================================
+
+BEFORE YOU START
+  1. Side panel > Data > Import JSON... > pick 10-import-memories.json
+     (adds 8 memories + 2 old chats).
+  2. Data > "Embed missing items" (wait until it finishes).
+  3. Memory tab: you should see 8 cards (alert_threshold, compromised_rule, hot_wallet,
+     answer_style, tax_filing, favourite_pizza, old_exchange, dca_plan).
+  4. Chat tab > "+ New". Model: Haiku is fine.
+
+After EACH message below, click "why these?" under the reply (or open the Why tab).
+The Why tab lists every memory with its score S and its six factors. A check mark means
+that memory was sent to Claude.
+
+----------------------------------------------------------------------
+TEST 1 - security question: the safety rules should win
+Copy and paste:
+
+I just got a transfer from an address that might be hacked. Should I worry?
+
+EXPECT in Why:
+  - compromised_rule and alert_threshold near the top (high R, I = 1.0)
+  - hot_wallet included as well
+  - favourite_pizza near the bottom (low R, I = 0.2)
+  - The reply should mention flagging the address whatever the amount.
+
+----------------------------------------------------------------------
+TEST 2 - unrelated question: relevance should flip the order
+Copy and paste:
+
+What pizza should I order tonight?
+
+EXPECT in Why:
+  - favourite_pizza moves up (high R)
+  - the old "Pizza night" chat appears as a past message
+  - the crypto safety rules drop (low R). Their importance keeps them from going to zero.
+  - The reply mentions margherita.
+
+----------------------------------------------------------------------
+TEST 3 - urgency from a deadline
+Copy and paste:
+
+What do I need to get done this week?
+
+EXPECT in Why:
+  - tax_filing has a high U (deadline 2026-12-12, only a few days away)
+  - dca_plan (no deadline) has U = 0
+  - The reply mentions filing the crypto tax report.
+
+----------------------------------------------------------------------
+TEST 4 - stale, low-confidence memory
+Copy and paste:
+
+Which exchange do I use?
+
+EXPECT in Why:
+  - old_exchange (FTX) has a low C (0.6, inferred) and a lower T (it is old)
+  - The reply should treat FTX as past, not current.
+
+----------------------------------------------------------------------
+TEST 5 - new memory gets proposed with the salience inputs
+Copy and paste:
+
+Remember: never approve unlimited token allowances, always set an exact amount.
+
+EXPECT:
+  - A new memory card appears, category "instruction", importance 4-5,
+    with confidence and novelty chips.
+  - Then ask:  Is it ok to give a new DEX unlimited USDC approval?
+    The new memory should rank at or near #1 in Why.
+
+----------------------------------------------------------------------
+TEST 6 - you control the weights
+  Data > Salience weights > set U (urgency) to 0 > repeat TEST 3.
+  EXPECT: tax_filing drops in the ranking.
+  Click "Reset to defaults" afterwards.

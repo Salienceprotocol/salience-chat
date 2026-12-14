@@ -1,0 +1,60 @@
+{
+  "wallets": [
+    "0xme"
+  ],
+  "events": [
+    {
+      "id": "a4",
+      "ts": "2026-12-08T10:30:00Z",
+      "amountUsd": 40,
+      "from": "0xme",
+      "to": "0xcafe",
+      "source": "onchain",
+      "text": "Coffee plan charged me forty dollars"
+    },
+    {
+      "id": "a5",
+      "ts": "2026-12-08T11:00:00Z",
+      "type": "security_alert",
+      "amountUsd": 20000,
+      "from": "0xme",
+      "to": "0xdrainer",
+      "flags": [
+        "drainer_pattern"
+      ],
+      "source": "onchain",
+      "text": "Warning: a wallet-draining contract swept twenty thousand dollars from my account"
+    },
+    {
+      "id": "a2",
+      "ts": "2026-12-08T09:30:00Z",
+      "amountUsd": 90,
+      "from": "0xshop",
+      "to": "0xme",
+      "source": "onchain",
+      "text": "A web store refunded me $90"
+    },
+    {
+      "id": "a3",
+      "ts": "2026-12-08T10:00:00Z",
+      "type": "approval",
+      "amountUsd": 3000,
+      "from": "0xme",
+      "to": "0xunknown",
+      "flags": [
+        "unlimited_approval"
+      ],
+      "source": "onchain",
+      "text": "Unverified smart contract was given permission to spend all my USDT"
+    },
+    {
+      "id": "a1",
+      "ts": "2026-12-08T09:00:00Z",
+      "amountUsd": 250,
+      "from": "0xme",
+      "to": "0xfriend",
+      "source": "onchain",
+      "text": "Transferred 250 dollars in stablecoins to my friend Sam"
+    }
+  ]
+}

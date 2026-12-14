@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salience Test Runner</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <link rel="stylesheet" href="tests.css">
+</head>
+<body class="testpage">
+  <header class="th">
+    <h1>Salience Test Runner</h1>
+    <p class="hint">Runs the verification tests on this PC. Scorer tests use no AI calls. Claude tests use your Claude sign-in through the bridge.</p>
+  </header>
+
+  <section class="panel">
+    <h2>1 · Scorer tests (Tests 1, 3, 4 + factor ablation)</h2>
+    <p class="hint">Test 1: 20 demo episodes (reference 80/10/5/3/2 mix). Test 3: 10 counterfactual triples. Test 4: each episode reworded twice and reordered. Ablation: each factor switched off in turn. About 3,500 texts are embedded locally the first time (30–90 s).</p>
+    <div class="row wrap">
+      <label class="hint"><input type="checkbox" id="useEmbed" checked> use local embeddings</label>
+      <label class="hint">episodes <input id="nSeeds" type="number" class="field num" value="20" min="3" max="100"></label>
+      <button id="runScorer" class="btn">Run scorer tests</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2 · Claude tests (Test 2 ablation + Test 5 decision impact)</h2>
+    <p class="hint">Same Claude model and prompt; only the events it sees differ (top K = 15 of 100):
+      <b>Agent 0</b> all 100 events (cost reference) · <b>Agent A</b> top 15 by plain semantic search · <b>Agent B</b> top 15 by salience score ·
+      <b>B − top</b> Agent B without its highest-salience event · <b>B − low</b> Agent B without its lowest included event.
+      Each episode = 5 Claude calls.</p>
+    <div class="row wrap">
+      <label class="hint">episodes <input id="nEpisodes" type="number" class="field num" value="3" min="1" max="20"></label>
+      <label class="hint">model <select id="model"><option value="haiku">Haiku</option><option value="sonnet">Sonnet</option></select></label>
+      <button id="runClaude" class="btn">Run Claude tests</button>
+    </div>
+    <p id="claudeStatus" class="hint"></p>
+  </section>
+
+  <section class="panel">
+    <div class="row wrap">
+      <button id="dlJson" class="btn small ghost" disabled>Download report (JSON)</button>
+      <button id="printBtn" class="btn small ghost">Print / save as PDF</button>
+      <span id="progress" class="hint"></span>
+    </div>
+    <div id="out"></div>
+  </section>
+
+  <script src="embed-ready.js"></script>
+  <script type="module" src="embed.js"></script>
+  <script src="salience.js"></script>
+  <script src="events.js"></script>
+  <script src="tests-core.js"></script>
+  <script src="bridge-client.js"></script>
+  <script src="tests.js"></script>
+</body>
+</html>

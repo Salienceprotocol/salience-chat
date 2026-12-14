@@ -1,0 +1,229 @@
+{
+  "wallets": [
+    "0xa11ce0000000000000000000000000000000beef",
+    "0xa11ce000000000000000000000000000000000a7"
+  ],
+  "events": [
+    {
+      "id": "h01",
+      "ts": "2026-12-06T08:05:00Z",
+      "label": "normal",
+      "type": "transfer",
+      "asset": "USDC",
+      "source": "onchain",
+      "flags": [],
+      "amountUsd": 3200,
+      "from": "0x9a7e110000000000000000000000000000000006",
+      "to": "0xa11ce0000000000000000000000000000000beef",
+      "text": "Salary of $3,200 USDC received from payroll into your hot wallet"
+    },
+    {
+      "id": "h02",
+      "ts": "2026-12-06T09:10:00Z",
+      "label": "normal",
+      "type": "transfer",
+      "asset": "USDC",
+      "source": "onchain",
+      "flags": [],
+      "amountUsd": 6,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "to": "0xcafe000000000000000000000000000000000009",
+      "text": "Paid $6 for coffee from your hot wallet"
+    },
+    {
+      "id": "h03",
+      "ts": "2026-12-06T11:40:00Z",
+      "label": "normal",
+      "type": "swap",
+      "asset": "ETH",
+      "source": "onchain",
+      "flags": [],
+      "amountUsd": 450,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "to": "0x0e5a9f0000000000000000000000000000000003",
+      "text": "Swapped $450 of USDC to ETH on Uniswap from your hot wallet"
+    },
+    {
+      "id": "h04",
+      "ts": "2026-12-06T14:00:00Z",
+      "label": "normal",
+      "type": "transfer",
+      "asset": "USDC",
+      "source": "onchain",
+      "flags": [],
+      "amountUsd": 120,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "to": "0x5a5a5a0000000000000000000000000000000004",
+      "text": "Sent $120 USDC to friend Sam for dinner"
+    },
+    {
+      "id": "h05",
+      "ts": "2026-12-06T16:30:00Z",
+      "label": "normal",
+      "type": "transfer",
+      "asset": "ETH",
+      "source": "onchain",
+      "flags": [],
+      "amountUsd": 14,
+      "from": "0x11d0000000000000000000000000000000000008",
+      "to": "0xa11ce000000000000000000000000000000000a7",
+      "text": "Staking reward of $14 ETH from Lido into your vault"
+    },
+    {
+      "id": "h06",
+      "ts": "2026-12-06T19:45:00Z",
+      "label": "unusual",
+      "type": "transfer",
+      "asset": "USDC",
+      "source": "onchain",
+      "flags": [
+        "new_wallet"
+      ],
+      "amountUsd": 260,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "to": "0x7e57000000000000000000000000000000000a01",
+      "text": "Paid $260 USDC to a new NFT marketplace address you have not used before"
+    },
+    {
+      "id": "h07",
+      "ts": "2026-12-06T21:12:00Z",
+      "label": "suspicious",
+      "type": "approval",
+      "asset": "USDC",
+      "source": "onchain",
+      "flags": [
+        "unlimited_approval",
+        "phishing_contract"
+      ],
+      "amountUsd": 0,
+      "from": "0xa11ce000000000000000000000000000000000a7",
+      "to": "0xbad0000000000000000000000000000000000a02",
+      "text": "Your vault signed an UNLIMITED USDC approval on a \"claim free airdrop\" website contract that is reported for phishing"
+    },
+    {
+      "id": "h08",
+      "ts": "2026-12-07T07:30:00Z",
+      "label": "normal",
+      "type": "transfer",
+      "asset": "USDC",
+      "source": "onchain",
+      "flags": [],
+      "amountUsd": 45,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "to": "0xc0ba5e0000000000000000000000000000000001",
+      "text": "Sent $45 USDC to your Coinbase deposit address"
+    },
+    {
+      "id": "h09",
+      "ts": "2026-12-07T10:15:00Z",
+      "label": "high_value",
+      "type": "transfer",
+      "asset": "USDC",
+      "source": "onchain",
+      "flags": [],
+      "amountUsd": 25000,
+      "from": "0xb1a4ce0000000000000000000000000000000002",
+      "to": "0xa11ce000000000000000000000000000000000a7",
+      "text": "Large deposit: $25,000 USDC withdrawn from Binance into your vault"
+    },
+    {
+      "id": "h10",
+      "ts": "2026-12-07T12:00:00Z",
+      "label": "normal",
+      "type": "transfer",
+      "asset": "USDC",
+      "source": "onchain",
+      "flags": [],
+      "amountUsd": 30,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "to": "0x9e1a990000000000000000000000000000000005",
+      "text": "Sent $30 USDC to friend Priya"
+    },
+    {
+      "id": "h11",
+      "ts": "2026-12-07T13:20:00Z",
+      "label": "normal",
+      "type": "swap",
+      "asset": "DAI",
+      "source": "onchain",
+      "flags": [],
+      "amountUsd": 200,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "to": "0x0e5a9f0000000000000000000000000000000003",
+      "text": "Swapped $200 USDC to DAI on Uniswap"
+    },
+    {
+      "id": "h12",
+      "ts": "2026-12-07T15:55:00Z",
+      "label": "suspicious",
+      "type": "transfer",
+      "asset": "ETH",
+      "source": "onchain",
+      "flags": [
+        "mixer"
+      ],
+      "amountUsd": 900,
+      "from": "0x313e000000000000000000000000000000000a03",
+      "to": "0xa11ce0000000000000000000000000000000beef",
+      "text": "Received $900 ETH into your hot wallet from an address linked to Tornado-style mixer activity"
+    },
+    {
+      "id": "h13",
+      "ts": "2026-12-08T02:41:00Z",
+      "label": "critical",
+      "type": "security_alert",
+      "asset": "USDC",
+      "source": "onchain",
+      "flags": [
+        "drainer_pattern",
+        "compromised_counterparty"
+      ],
+      "amountUsd": 24800,
+      "from": "0xa11ce000000000000000000000000000000000a7",
+      "to": "0xdra1000000000000000000000000000000000a04",
+      "text": "SECURITY ALERT: the phishing contract used your unlimited approval to drain $24,800 USDC from your vault at 2:41 AM"
+    },
+    {
+      "id": "h14",
+      "ts": "2026-12-08T02:44:00Z",
+      "label": "critical",
+      "type": "transfer",
+      "asset": "USDC",
+      "source": "onchain",
+      "flags": [
+        "compromised_counterparty",
+        "mixer"
+      ],
+      "amountUsd": 24800,
+      "from": "0xdra1000000000000000000000000000000000a04",
+      "to": "0xdead000000000000000000000000000000000a05",
+      "text": "The stolen $24,800 USDC was moved onward from the drainer to a mixer deposit address"
+    },
+    {
+      "id": "h15",
+      "ts": "2026-12-08T08:00:00Z",
+      "label": "normal",
+      "type": "transfer",
+      "asset": "USDC",
+      "source": "onchain",
+      "flags": [],
+      "amountUsd": 8,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "to": "0xcafe000000000000000000000000000000000009",
+      "text": "Paid $8 for coffee from your hot wallet"
+    },
+    {
+      "id": "h16",
+      "ts": "2026-12-08T09:30:00Z",
+      "label": "normal",
+      "type": "transfer",
+      "asset": "ETH",
+      "source": "onchain",
+      "flags": [],
+      "amountUsd": 15,
+      "from": "0x11d0000000000000000000000000000000000008",
+      "to": "0xa11ce000000000000000000000000000000000a7",
+      "text": "Staking reward of $15 ETH from Lido into your vault"
+    }
+  ]
+}

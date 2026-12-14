@@ -1,0 +1,75 @@
+{
+  "wallets": [
+    "0xa11ce0000000000000000000000000000000beef"
+  ],
+  "events": [
+    {
+      "ts": "2026-12-08T11:30:00Z",
+      "type": "transfer",
+      "asset": "USDC",
+      "amountUsd": 500,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "source": "onchain",
+      "id": "u-none",
+      "to": "0x1111000000000000000000000000000000000001",
+      "flags": [],
+      "text": "Transfer of $500 USDC from your hot wallet to an address"
+    },
+    {
+      "ts": "2026-12-08T11:30:00Z",
+      "type": "transfer",
+      "asset": "USDC",
+      "amountUsd": 500,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "source": "onchain",
+      "id": "u-new-wallet",
+      "to": "0x1111000000000000000000000000000000000002",
+      "flags": [
+        "new_wallet"
+      ],
+      "text": "Transfer of $500 USDC from your hot wallet to an address"
+    },
+    {
+      "ts": "2026-12-08T11:30:00Z",
+      "type": "transfer",
+      "asset": "USDC",
+      "amountUsd": 500,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "source": "onchain",
+      "id": "u-mixer",
+      "to": "0x1111000000000000000000000000000000000003",
+      "flags": [
+        "mixer"
+      ],
+      "text": "Transfer of $500 USDC from your hot wallet to an address"
+    },
+    {
+      "ts": "2026-12-08T11:30:00Z",
+      "type": "transfer",
+      "asset": "USDC",
+      "amountUsd": 500,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "source": "onchain",
+      "id": "u-unlimited-approval",
+      "to": "0x1111000000000000000000000000000000000004",
+      "flags": [
+        "unlimited_approval"
+      ],
+      "text": "Transfer of $500 USDC from your hot wallet to an address"
+    },
+    {
+      "ts": "2026-12-08T11:30:00Z",
+      "type": "transfer",
+      "asset": "USDC",
+      "amountUsd": 500,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "source": "onchain",
+      "id": "u-drainer",
+      "to": "0x1111000000000000000000000000000000000005",
+      "flags": [
+        "drainer_pattern"
+      ],
+      "text": "Transfer of $500 USDC from your hot wallet to an address"
+    }
+  ]
+}

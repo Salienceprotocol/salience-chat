@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salience Chat</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <script src="theme.js"></script>
+  <script src="build-flags.js"></script>
+  <script src="links.js"></script>
+</head>
+<body>
+
+
+
+  <header class="top">
+    <div class="brand">
+      <img class="mark" src="icon48.png" alt="" aria-hidden="true">
+      <strong>Salience <i>Score</i></strong>
+    </div>
+    <div class="topacts">
+      <button id="aiPill" class="aipill" type="button" title="AI connection · open Settings"><span id="dot" class="dot"></span><span id="aiPillText">Checking…</span></button>
+      <button id="themeBtn" class="iconbtn" type="button" title="Theme" aria-label="Change theme">◐</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="chat" class="tab active"><span class="ti">✦</span>Chat</button>
+    <button data-tab="history" class="tab"><span class="ti">▤</span>Projects</button>
+    <button data-tab="memory" class="tab"><span class="ti">◎</span>Memory</button>
+    <button data-tab="settings" class="tab"><span class="ti">⚙</span>Settings</button>
+  </nav>
+
+  <!-- CHAT -->
+  <section id="tab-chat" class="pane active">
+    <div class="chatbar">
+      <select id="projSel" class="projsel" title="Project for this chat"></select>
+      <span class="crumb">/</span>
+      <span id="sessionTitle" class="sessiontitle">New chat</span>
+      <select id="modelSel" title="AI and model: switch any time, the chat and memory stay the same">
+        <optgroup label="Claude">
+          <option value="claude:sonnet">Claude · Sonnet</option>
+          <option value="claude:haiku">Claude · Haiku</option>
+          <option value="claude:opus">Claude · Opus</option>
+        </optgroup>
+        <optgroup label="ChatGPT" id="gptGroup">
+          <option value="chatgpt:" title="The model Codex picks for your ChatGPT plan">ChatGPT · Default</option>
+          <option value="chatgpt:gpt-6-luna">ChatGPT · GPT-6-Luna</option>
+        </optgroup>
+      </select>
+      <button id="newChatBtn" class="btn small ghost" title="Start a new session">+ New</button>
+    </div>
+    <div id="setupGuide" class="guide hidden" aria-live="polite"></div>
+    <div id="messages" class="messages">
+      <div class="empty"><div class="orb" aria-hidden="true"><i></i><i></i><i></i></div><b>Chat with salience memory</b><p>Before each reply, your memories and past chats are scored, and only the most salient ones are sent to the AI. Switch between <em>Claude</em> and <em>ChatGPT</em> any time from the model menu: same chat, same memory. See every score in <em>Memory</em>.</p><div class="suggs"><button type="button" class="sugg" data-suggest="Remember: only alert me on transfers above $10,000.">Remember: alert only above $10k</button><button type="button" class="sugg" data-suggest="What do you remember about my alert rules?">What do you remember about me?</button><button type="button" class="sugg" data-suggest="Explain how you decide which memories to use for a reply.">How do you pick memories?</button></div></div>
+    </div>
+    <form id="chatForm" class="composer">
+      <textarea id="input" rows="2" placeholder="Message…  (Enter to send · Shift+Enter new line)"></textarea>
+      <button id="sendBtn" class="btn send" type="submit" aria-label="Send">↑</button>
+    </form>
+  </section>
+
+  <!-- MEMORY -->
+  <section id="tab-memory" class="pane">
+    <div class="intro"><b>Long-term memory, ranked by salience</b><p class="hint">The AI (Claude or ChatGPT) proposes memories; each one is scored and saved only if its salience is 0.45 or more (formula 0.2.1). Click a score to see why. Sorted from most to least salient.</p>
+      <details class="howto"><summary>How is the score made?</summary>
+        <p class="hint">Salience uses <b>formula 0.2.1</b>, the same code as the Salience SDK. Six factors, each 0 to 1:</p>
+        <ul class="hint"><li><b>Fits your question</b> (75%): BM25 and word, name and number match with what you ask. Added only when you ask something, and never fades.</li><li><b>Important</b>: rules and corrections high, small talk low; words like <i>must</i>, <i>never</i>, <i>deadline</i> add to it.</li><li><b>Actionable</b>: would change what to do next (actions, amounts, addresses).</li><li><b>Fits you</b>: your preferences highest, then rules, facts, chatter.</li><li><b>New info</b>: not a repeat of something already said.</li><li><b>Lasting</b>: rules and preferences stay useful; status updates do not.</li></ul>
+        <p class="hint"><b>Freshness</b>: each kind fades at its own speed (preferences and rules never, facts over months, small talk in hours), never below 15%. <b>Trust</b> and <b>risk</b> are shown next to the score, not mixed into it. A new memory is saved only if its score without a question is 0.45 or more, it is not a duplicate, and it is not risky.</p>
+        <p class="hint">The weights are fixed by the formula (tuned on test data only). See them in Settings → Advanced.</p></details></div>
+    <div id="memSeg" class="seg2 seg3"><button type="button" data-mv="mem" class="on">Saved</button><button type="button" data-mv="chat">Chat scores</button><button type="button" data-mv="why">Why</button></div>
+    <div id="chatView" class="hidden">
+      <p class="hint">Every message of the current chat with its salience score, what the AI saw before each reply, and whether a memory was saved.</p>
+      <p id="chatScoresHead" class="hint"></p>
+      <div id="chatScores" class="list"></div>
+    </div>
+    <div id="memView">
+    <details class="addmem"><summary>+ Add a memory yourself</summary>
+    <form id="memForm" class="memform wrap">
+      <input id="memKey" placeholder="topic (e.g. alert_threshold)">
+      <input id="memValue" placeholder="value (e.g. alert above $10,000)">
+      <select id="memCategory" title="Category"></select>
+      <select id="memImportance" title="Importance">
+        <option value="5">5 critical</option><option value="4">4 high</option><option value="3" selected>3 normal</option><option value="2">2 low</option><option value="1">1 minor</option>
+      </select>
+      <input id="memDeadline" type="date" title="Deadline (optional)">
+      <select id="memScope" title="Where this memory applies"></select>
+      <button class="btn small" type="submit">Add</button>
+    </form>
+    </details>
+    <div id="memList" class="list"></div>
+    </div>
+    <div id="whyView" class="hidden">
+      <p class="hint">Every memory and past message considered for a reply, with its salience score and factors. ✓ = sent to the AI.</p>
+      <select id="whySel" class="field"></select>
+      <div id="whyMeta" class="hint"></div>
+      <div id="whyList" class="list"></div>
+    </div>
+  </section>
+
+  <!-- EVENTS -->
+  <section id="tab-events" class="pane devonly">
+    <button type="button" class="backbtn" data-goto="settings">← Settings</button>
+    <div class="intro"><b>Event radar</b><p class="hint">Score crypto events for salience. The demo episode mixes 80 normal, 10 unusual, 5 high-value, 3 suspicious, 2 critical.</p></div>
+    <label class="hint" for="evObjective">Your objective (used for relevance)</label>
+    <textarea id="evObjective" rows="3" class="field"></textarea>
+    <div class="row">
+      <label class="hint" for="evMinUsd">Alert above $</label>
+      <input id="evMinUsd" type="number" min="0" step="100" class="field num">
+      <label class="hint" for="evSeed">Seed</label>
+      <input id="evSeed" type="number" min="1" class="field num" value="42">
+    </div>
+    <div class="row wrap">
+      <button id="evDemoBtn" class="btn small">Load demo episode</button>
+      <button id="evCfBtn" class="btn small ghost">Counterfactual $1,000</button>
+      <button id="evPasteBtn" class="btn small ghost">Paste JSON…</button>
+      <button id="evScoreBtn" class="btn small ghost">Re-score</button>
+    </div>
+    <div id="evPasteBox" class="hidden">
+      <textarea id="evPaste" rows="5" class="field" placeholder='[{"id":"e1","ts":"2026-12-08T10:00:00Z","type":"transfer","amountUsd":1200,"from":"0x…","to":"0x…","flags":[],"source":"onchain","text":"…"}]'></textarea>
+      <div class="row"><button id="evPasteLoad" class="btn small">Load events</button></div>
+    </div>
+    <div id="evSummary" class="summary"></div>
+    <div id="evList" class="list"></div>
+  </section>
+
+
+  <!-- HISTORY -->
+  <section id="tab-history" class="pane">
+    <div class="intro"><b>Projects</b><p class="hint">Group your chats into projects. Inside a project, the AI follows the project's instructions and only uses that project's chats and memories, plus your global memories.</p></div>
+    <div id="projChips" class="projchips"></div>
+    <details id="histImport" class="addmem histimport">
+      <summary>⇩ Import your ChatGPT / Claude history</summary>
+      <div class="hi-body">
+        <p class="hint">Bring your past chats into this extension. The file is read <b>on this PC only</b>; nothing is uploaded. Imported chats can be searched, opened and continued, and the AI can use them as past context.</p>
+        <ol class="hi-steps">
+          <li><b>ChatGPT:</b> chatgpt.com → Settings → Data controls → <i>Export data</i>. You get an email with a zip.</li>
+          <li><b>Claude:</b> claude.ai → Settings → Privacy → <i>Export data</i>. You get an email with a zip.</li>
+          <li>Download the zip and pick it below (the zip itself, or the <code>conversations.json</code> inside it).</li>
+        </ol>
+        <div class="row wrap">
+          <label class="hint" for="hiDest">Put the chats in</label>
+          <select id="hiDest" class="field slim"></select>
+        </div>
+        <div class="row wrap">
+          <button id="hiPick" class="btn small" type="button">Choose export file…</button>
+          <input id="hiFile" type="file" accept=".zip,.json,application/zip,application/json" class="hidden">
+        </div>
+        <p id="hiMsg" class="hint"></p>
+        <p class="hint">Importing again later only adds new or longer chats. Imported chats are not given embeddings, so large histories stay fast; they are found by keywords.</p>
+      </div>
+    </details>
+    <form id="projForm" class="projform hidden">
+      <b id="projFormTitle">New project</b>
+      <input id="projName" class="field" placeholder="Project name (e.g. Wallet security)" maxlength="60" autocomplete="off">
+      <textarea id="projInstr" class="field" rows="3" placeholder="Instructions for the AI in this project (optional), e.g. &quot;Answer in short bullet points. My vault is 0x1e8a…&quot;"></textarea>
+      <div class="row"><button class="btn small" type="submit">Save project</button><button id="projCancel" class="btn small ghost" type="button">Cancel</button><button id="projDelete" class="btn small danger hidden" type="button">Delete project…</button></div>
+    </form>
+    <div id="projHead"></div>
+    <input id="sessSearch" class="field slim search" type="search" placeholder="Search chat titles…" autocomplete="off">
+    <div id="sessList" class="list"></div>
+  </section>
+
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="pane">
+    <div class="setcard">
+      <h4>AI connections</h4>
+      <p class="hint">Chat with <b>Claude</b> or <b>ChatGPT</b> through your own plan, with no API keys. Switch between them any time in the chat's model menu: same chat, same memory.</p>
+      <div class="authline"><span id="authLine">Checking AI bridge…</span><button id="connectBtn" class="btn small hidden">Connect</button></div>
+      <p class="hint"><a href="#" id="showGuide">Show the setup guide</a><span id="guideNote"></span></p>
+    <div id="setupBox" class="setupbox hidden">
+      <div class="lb-title"><b>One-time setup needed</b></div>
+      <p class="hint">To use Claude or ChatGPT without an API key, this extension talks to Claude Code or the Codex CLI on your PC through a small bridge. Follow the <b>Get started</b> guide on the Chat tab: download and run the setup once; the panel notices it by itself.</p>
+      <p class="hint" id="setupDetail"></p>
+    </div>
+    <div id="loginBox" class="loginbox hidden">
+      <div class="lb-title" id="loginTitle">Sign in to Claude</div>
+      <p class="hint">A browser tab should open. If it didn't, or you want to sign in on another browser, copy this link:</p>
+      <div class="row">
+        <input id="loginUrl" class="grow" readonly placeholder="Waiting for sign-in link…">
+        <button id="copyUrlBtn" class="btn small ghost">Copy</button>
+        <button id="openUrlBtn" class="btn small ghost">Open</button>
+      </div>
+      <p class="hint codeonly">If the Claude page shows a code, paste it here:</p>
+      <form id="codeForm" class="row codeonly">
+        <input id="loginCode" class="grow" placeholder="Paste code (includes a # in the middle)" autocomplete="off">
+        <button class="btn small" type="submit">Submit</button>
+      </form>
+      <div id="loginMsg" class="hint"></div>
+      <div class="row end"><button id="cancelLoginBtn" class="btn small ghost">Cancel sign-in</button></div>
+    </div>
+      <div id="provCards" class="provcards"></div>
+      <p class="hint small">Sign-in is shared with Claude Code and the Codex CLI on this PC, so signing out happens there. <b>Show in menu</b> only hides an AI from this extension.</p>
+    </div>
+
+    <div class="setcard">
+      <h4>Appearance</h4>
+      <div id="themeSeg" class="seg2 seg4" role="radiogroup" aria-label="Theme">
+        <button type="button" data-theme-opt="system">System</button><button type="button" data-theme-opt="light">Light</button><button type="button" data-theme-opt="dark">Dark</button><button type="button" data-theme-opt="black">Black</button>
+      </div>
+      <p class="hint small">Black uses pure black backgrounds (good for OLED screens and night use).</p>
+    </div>
+
+    <div class="setcard">
+      <h4>Your data</h4>
+      <div id="dataStats" class="stats"></div>
+      <div class="row wrap">
+        <button id="exportBtn" class="btn small">Export all (JSON)</button>
+        <button id="importBtn" class="btn small ghost">Import JSON…</button>
+        <input id="importFile" type="file" accept=".json,application/json" class="hidden">
+        <button id="refreshBtn" class="btn small ghost">Refresh</button>
+      </div>
+      <p id="importMsg" class="hint"></p>
+      <p class="hint">Past ChatGPT or Claude chats? <button class="linkbtn" type="button" data-goto="history" data-open="histImport">Import your ChatGPT / Claude history</button> in Projects.</p>
+      <p class="hint">Import also accepts exports from the earlier LocalAIData apps. It only adds missing items and never overwrites what is here.</p>
+      <p class="hint"><b>Back up regularly:</b> removing this extension from Chrome deletes its stored data.</p>
+      <p class="hint">Data never leaves this PC except the memories and history snippets attached to each message you send to Claude or ChatGPT. Embeddings are computed on this PC.</p>
+      <p class="hint"><button class="linkbtn" type="button" id="privacyBtn">Privacy policy</button>: what is stored, what is sent and when, and how to export or delete it. <span id="privacyMsg"></span></p>
+    </div>
+
+    <details class="setcard adv">
+      <summary>Advanced</summary>
+      <h4 class="section">Chat &amp; memory salience: formula 0.2.1</h4>
+      <p class="hint">The same scorer as the Salience SDK, ported to this extension and checked against it (tests/parity-020.js). Its weights are fixed: they were tuned on test data only, so they are not edited here.</p>
+      <div id="formula020" class="weights"></div>
+      <h4 class="section">Connections on this PC</h4>
+      <div id="techStats" class="stats"></div>
+      <h4 class="section">Local embeddings</h4>
+      <p id="embedStatus" class="hint">Not loaded yet.</p>
+      <div class="row"><button id="backfillBtn" class="btn small ghost">Embed missing items</button></div>
+      <div class="devonly">
+      <h4 class="section">Events demo</h4>
+      <p class="hint">Score a sample stream of wallet events for salience (separate demo with its own formula).</p>
+      <div class="row"><button type="button" class="btn small ghost" data-goto="events">Open Events demo</button></div>
+      <h4 class="section">Events demo weights</h4>
+      <p class="hint">The Events demo ranks wallet events with its own six-signal formula: S = Σ w·factor ÷ Σ w. Changes apply to Re-score in Events.</p>
+      <div id="weights" class="weights"></div>
+      <div class="row"><button id="resetWeightsBtn" class="btn small ghost">Reset to defaults</button></div>
+      <h4 class="section">Tests</h4>
+      <p class="hint">Run the verification tests (ranking, counterfactual, consistency, ablation, Agent A vs B) and download a report.</p>
+      <div class="row"><button id="openTestsBtn" class="btn small">Open test runner</button></div>
+      </div>
+    </details>
+  </section>
+
+  <script src="embed-ready.js"></script>
+  <script type="module" src="embed.js"></script>
+  <script src="projects.js"></script>
+  <script src="db.js"></script>
+  <script src="salience.js"></script>
+  <script src="salience020.js"></script>
+  <script src="chat-salience.js"></script>
+  <script src="events.js"></script>
+  <script src="memory.js"></script>
+  <script src="history-import.js"></script>
+  <script src="bridge-client.js"></script>
+  <script src="sidepanel.js"></script>
+  <script src="ui-extras.js"></script>
+</body>
+</html>

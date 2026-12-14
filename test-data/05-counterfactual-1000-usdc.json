@@ -1,0 +1,53 @@
+{
+  "wallets": [
+    "0xa11ce0000000000000000000000000000000beef"
+  ],
+  "events": [
+    {
+      "type": "transfer",
+      "chain": "ethereum",
+      "asset": "USDC",
+      "amountUsd": 1000,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "ts": "2026-12-08T11:30:00.000Z",
+      "source": "onchain",
+      "id": "cf-1000-normal",
+      "label": "normal",
+      "to": "0x5a5a5a0000000000000000000000000000000004",
+      "flags": [],
+      "text": "Transfer of $1,000 USDC from your hot wallet to friend Sam"
+    },
+    {
+      "type": "transfer",
+      "chain": "ethereum",
+      "asset": "USDC",
+      "amountUsd": 1000,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "ts": "2026-12-08T11:30:00.000Z",
+      "source": "onchain",
+      "id": "cf-1000-unusual",
+      "label": "unusual",
+      "to": "0x7777000000000000000000000000000000000abc",
+      "flags": [
+        "new_wallet"
+      ],
+      "text": "Transfer of $1,000 USDC from your hot wallet to a brand-new address you have never used"
+    },
+    {
+      "type": "transfer",
+      "chain": "ethereum",
+      "asset": "USDC",
+      "amountUsd": 1000,
+      "from": "0xa11ce0000000000000000000000000000000beef",
+      "ts": "2026-12-08T11:30:00.000Z",
+      "source": "onchain",
+      "id": "cf-1000-compromised",
+      "label": "critical",
+      "to": "0xdead00000000000000000000000000000000beef",
+      "flags": [
+        "compromised_counterparty"
+      ],
+      "text": "Transfer of $1,000 USDC from your hot wallet to a known compromised wallet from a recent exploit"
+    }
+  ]
+}
