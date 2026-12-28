@@ -468,3 +468,26 @@ details.histimport { margin: 8px 0; }
 
 .g-cmd { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px; padding: 8px 8px 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--deck-2, rgba(0,0,0,.25)); }
 .g-cmd code { flex: 1; min-width: 0; font: 11.5px/1.45 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+
+/* ---------- 1.2: context receipts (Chat tab) ---------- */
+.rcptchip { all: unset; display: table; margin-top: 4px; font: 10.5px var(--mono); color: var(--kept); cursor: pointer; letter-spacing: .02em; }
+.rcptchip:hover { text-decoration: underline; }
+.rcpt-overlay { position: fixed; inset: 0; background: #0009; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 18px 10px; overflow: auto; }
+.rcpt-overlay.hidden { display: none; }
+.rcpt { position: relative; width: 100%; max-width: 560px; background: var(--panel); color: var(--text); border: 1px solid var(--line-2); border-radius: 12px; padding: 16px 16px 12px; box-shadow: var(--shadow); font-size: 13px; }
+.rcpt h3 { margin: 0 0 8px; font-size: 15px; } .rcpt h4 { margin: 14px 0 6px; font-size: 12.5px; color: var(--text-2); }
+.rcpt-x { all: unset; position: absolute; top: 8px; right: 12px; font-size: 20px; color: var(--muted); cursor: pointer; }
+.rnum { font: 12px var(--mono); color: var(--muted); }
+.rstatus { margin: 4px 0; padding: 7px 10px; border-radius: 8px; font-size: 12.5px; }
+.rstatus.good { background: color-mix(in srgb, var(--kept) 14%, transparent); color: var(--kept); }
+.rstatus.bad { background: color-mix(in srgb, var(--hot) 14%, transparent); color: var(--hot); }
+.rstatus.warn { background: color-mix(in srgb, var(--amber) 14%, transparent); color: var(--amber); }
+.rgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0 4px; }
+.rgrid div { background: var(--deck-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; }
+.rgrid b { display: block; font-size: 14px; } .rgrid span { font-size: 11px; color: var(--muted); }
+.rlist { list-style: none; margin: 0; padding: 0; } .rlist li { padding: 6px 0; border-bottom: 1px solid var(--line); line-height: 1.35; }
+.rk { font: 10.5px var(--mono); color: var(--kw); margin-right: 4px; } .rs { display: block; font: 10.5px var(--mono); color: var(--muted); }
+.rwarn { color: var(--hot); }
+.rtech td { vertical-align: top; padding: 3px 6px 3px 0; font-size: 11.5px; } .rtech code { word-break: break-all; font-size: 10.5px; }
+.rbtns { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 6px; }
+.rcpt details { margin-top: 8px; } .rcpt summary { cursor: pointer; color: var(--text-2); font-size: 12.5px; }

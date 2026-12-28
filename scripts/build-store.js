@@ -31,6 +31,12 @@ const bridgeV = verOf('bridge/host.js', /const VERSION = '([^']+)'/);
 const setupV = verOf('installer/setup.js', /const VERSION = '([^']+)'/);
 if (bridgeV !== version || setupV !== version) fail(`version mismatch: manifest ${version}, bridge ${bridgeV}, installer ${setupV}`);
 if ((manifest.description || '').length > 132) fail(`manifest description is ${manifest.description.length} characters (Store limit 132)`);
+{                                                   // compat.json: the exact SDK and receipts versions this release pins
+  const root = path.resolve(ROOT, '..');
+  const c = require('./check-compat').checkCompat({ compat: path.join(EXT, 'compat.json'), sal: path.join(EXT, 'salience020.js'), receipts: path.join(EXT, 'receipts.js'),
+    root: fs.existsSync(path.join(root, 'salience-management')) ? root : null });
+  if (!c.ok) fail(`compat.json does not match the code:\n  ${c.errors.join('\n  ')}`);
+}
 
 // ---------- collect files ----------
 const files = [];                                   // [{ name, data: Buffer }]

@@ -10,7 +10,7 @@ const { spawn, spawnSync } = require('child_process');
 
 const APP = 'Salience Chat';
 const SLUG = 'LocalAIData-SalienceScoreV2';
-const VERSION = '1.0.0';                              // keep in step with extension/manifest.json and bridge/host.js
+const VERSION = '1.2.0';                              // keep in step with extension/manifest.json and bridge/host.js
 const HOST = 'com.localaidata.salience_score_v2';
 const SRC = path.resolve(__dirname, '..');
 // Extension ids allowed to use the bridge: the dev id (fixed by the "key" in extension/manifest.json)

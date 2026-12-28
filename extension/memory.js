@@ -93,6 +93,15 @@ const Memory = (() => {
     const why = new Map([...memSel.dropped, ...msgSel.dropped].map(([s, r]) => [s, r]));
     msgScored.forEach(s => { if (s.factors.relevance < LIMITS.minPastRelevance) why.set(s, `relevance ${s.factors.relevance.toFixed(2)} below ${LIMITS.minPastRelevance}`); });
     const kept = new Set([...memSel.kept, ...msgSel.kept]);
+    // 1.2: parts of the context receipt for this answer (issued in chatTurn once the prompt and answer exist).
+    const inputKinds = Object.fromEntries(memScored.map(s => [s.item.id, ChatSal.memKind(s.item.ref)]));
+    const receiptParts = {
+      items: [...memScored, ...msgPool].map(s => s.item), inputKinds, task: qText, embeddings: !!qVec,
+      selection: { kept: [...memSel.kept, ...msgSel.kept], dropped: [...memSel.dropped, ...msgSel.dropped], tokens: memSel.tokens + msgSel.tokens },
+      pools: { memories: { budget: LIMITS.memoryTokens, scored: memScored.length, sent: memSel.kept.length },
+        past: { budget: LIMITS.pastTokens, min_relevance: LIMITS.minPastRelevance, scored: msgPool.length, sent: msgSel.kept.length,
+          not_listed: msgScored.length - msgPool.length } },
+    };
     const bySal = (a, b) => b.salience - a.salience;
     const chosenMem = [...memSel.kept].sort(bySal), chosenMsg = [...msgSel.kept].sort(bySal);
 
@@ -108,7 +117,7 @@ const Memory = (() => {
       memories: chosenMem.map(s => ({ ...s.item.ref, S: Math.round(s.salience * 1000) / 1000 })),
       pastSnippets: chosenMsg.map(s => ({ s: s.salience, session: s.item.ref.sessionTitle, role: s.item.ref.role, ts: s.item.ref.ts, content: s.item.ref.content })),
       recent: session.messages.slice(-LIMITS.recentTurns),
-      retrievalId: log.id, embeddings: !!qVec,
+      retrievalId: log.id, embeddings: !!qVec, receiptParts,
       project: pid && typeof Projects !== 'undefined' ? Projects.get(pid) : null,
     };
   }

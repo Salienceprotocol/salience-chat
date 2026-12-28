@@ -14,7 +14,7 @@ const codex = require('./codex');
 const installer = require('./claude-install');
 const codexInstaller = require('./codex-install');
 
-const VERSION = '1.0.0';                              // keep in step with extension/manifest.json and installer/setup.js (scripts/build-store.js checks)
+const VERSION = '1.2.0';                              // keep in step with extension/manifest.json and installer/setup.js (scripts/build-store.js checks)
 const MAX_OUT = 1024 * 1024 - 1024;                   // Chrome's limit for host -> extension
 
 function send(obj) {

@@ -1,0 +1,11 @@
+{
+  "about": "The exact Salience versions this release of Salience Chat was built and tested with. Receipt downloads include a requirements.txt with these pins, and the release check refuses to build if anything here disagrees with the code.",
+  "app": "salience-chat",
+  "python": {
+    "salience-management": "0.2.1",
+    "salience-receipts": "0.1.0"
+  },
+  "formula": "0.2.1",
+  "params_hash": "eae99eb0e6a6",
+  "receipt_format": 1
+}

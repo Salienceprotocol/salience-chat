@@ -397,6 +397,8 @@ function renderMessage(m) {
   const note = mem && { save: '✓ Saved to memory', update: '✓ Memory updated', forget: '✓ Removed from memory' }[mem.action];
   if (note) el.insertAdjacentHTML('beforeend', `<button type="button" class="memnote" data-gomem title="See the score in Memory">${note}</button>`);
   if (m.role === 'assistant' && m.meta && m.meta.usage) el.insertAdjacentHTML('beforeend', `<span class="aitag">${esc(aiName(m))}</span>`);
+  if (m.role === 'assistant' && m.meta && m.meta.receipt && m.meta.retrievalId)
+    el.insertAdjacentHTML('beforeend', `<button type="button" class="rcptchip" data-receipt="${esc(m.meta.retrievalId)}" title="What was sent to the AI for this answer, signed">Receipt · ${esc(Receipts.chipText(m.meta.receipt))}</button>`);
   return el;
 }
 
@@ -522,6 +524,12 @@ async function chatTurn(text, model, provider = 'claude', sessionId = null, proj
   }
 
   if (!(await DB.getSession(session.id))) return { dropped: true, sessionId: session.id };   // chat deleted while waiting
+  // 1.2: signed context receipt for this answer (what was sent, what was left out and why). Never blocks the chat.
+  let receiptRef = null;
+  try {
+    receiptRef = await Receipts.issueForTurn({ ctx, prompt, systemPrompt: Memory.SYSTEM_PROMPT, answer: result.answer, provider,
+      model: (result.usage && result.usage.model) || model });
+  } catch (err) { console.warn('receipt not issued:', err); }
   await DB.markUsed(ctx.memories.map(m => m.id));
   const memoryResult = await Memory.applyProposal(result.memory, session.id, session.projectId || null);
   if (session.projectId) Projects.touch(session.projectId);
@@ -532,6 +540,7 @@ async function chatTurn(text, model, provider = 'claude', sessionId = null, proj
     embeddings: ctx.embeddings,
     memory: memoryResult,
     usage: { provider, ...result.usage, requested: model },
+    receipt: receiptRef,
   });
   reply.sal = ChatSal.messageSalience(reply, [...earlier, userMsg]);
   await DB.patchMessage(reply.id, { sal: reply.sal });
@@ -650,7 +659,7 @@ async function loadMemories() {
   const list = $('#memList');
   const mems = ChatSal.memoryStanding(await DB.listMemories())
     .map(r => Object.assign(r.mem, { _rec: r, _f: r.f, _notes: r.notes, _S: r.S })).sort((a, b) => b._S - a._S);
-  if (!mems.length) { list.innerHTML = '<p class="hint">No memories yet. Tell the AI a rule, e.g. "Only alert me on transfers above $10,000".</p>'; return; }
+  if (!mems.length) { list.innerHTML = '<p class="hint">No memories yet. Tell the AI a preference, e.g. "Always write in British English".</p>'; return; }
   list.innerHTML = mems.map(m => `
     <div class="card memcard" data-id="${esc(m.id)}">
       <div class="scorehead">${salPill(m._S, '', m._rec.level)}<span class="chip quiet" title="Kind used by salience 0.2.0">${esc(m._rec.kind)}</span>${typeof m.salAtSave === 'number' ? `<span class="hint" title="Salience when it was saved (memories saved before v0.5 used the older formula)">at save ${m.salAtSave.toFixed(2)}</span>` : ''}</div>
@@ -1066,6 +1075,8 @@ $('#chatForm').addEventListener('submit', send);
 $('#input').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) send(e); });
 $('#messages').addEventListener('click', e => {
   if (e.target.closest('[data-gomem]')) { state.memView = 'chat'; switchTab('memory'); return; }
+  const rc = e.target.closest('[data-receipt]');
+  if (rc) { Receipts.open(rc.dataset.receipt); return; }
   const chip = e.target.closest('[data-why]');
   if (chip) { state.whyId = chip.dataset.why; switchTab('why'); }
 });

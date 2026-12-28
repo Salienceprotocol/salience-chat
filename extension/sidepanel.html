@@ -16,7 +16,7 @@
   <header class="top">
     <div class="brand">
       <img class="mark" src="icon48.png" alt="" aria-hidden="true">
-      <strong>Salience <i>Score</i></strong>
+      <strong>Salience <i>Chat</i></strong>
     </div>
     <div class="topacts">
       <button id="aiPill" class="aipill" type="button" title="AI connection · open Settings"><span id="dot" class="dot"></span><span id="aiPillText">Checking…</span></button>
@@ -52,7 +52,7 @@
     </div>
     <div id="setupGuide" class="guide hidden" aria-live="polite"></div>
     <div id="messages" class="messages">
-      <div class="empty"><div class="orb" aria-hidden="true"><i></i><i></i><i></i></div><b>Chat with salience memory</b><p>Before each reply, your memories and past chats are scored, and only the most salient ones are sent to the AI. Switch between <em>Claude</em> and <em>ChatGPT</em> any time from the model menu: same chat, same memory. See every score in <em>Memory</em>.</p><div class="suggs"><button type="button" class="sugg" data-suggest="Remember: only alert me on transfers above $10,000.">Remember: alert only above $10k</button><button type="button" class="sugg" data-suggest="What do you remember about my alert rules?">What do you remember about me?</button><button type="button" class="sugg" data-suggest="Explain how you decide which memories to use for a reply.">How do you pick memories?</button></div></div>
+      <div class="empty"><div class="orb" aria-hidden="true"><i></i><i></i><i></i></div><b>Chat with salience memory</b><p>Before each reply, your memories and past chats are scored, and only the most salient ones are sent to the AI. Switch between <em>Claude</em> and <em>ChatGPT</em> any time from the model menu: same chat, same memory. See every score in <em>Memory</em>.</p><div class="suggs"><button type="button" class="sugg" data-suggest="Remember: always write in British English.">Remember: write in British English</button><button type="button" class="sugg" data-suggest="What do you remember about me?">What do you remember about me?</button><button type="button" class="sugg" data-suggest="Explain how you decide which memories to use for a reply.">How do you pick memories?</button></div></div>
     </div>
     <form id="chatForm" class="composer">
       <textarea id="input" rows="2" placeholder="Message…  (Enter to send · Shift+Enter new line)"></textarea>
@@ -78,7 +78,7 @@
     <details class="addmem"><summary>+ Add a memory yourself</summary>
     <form id="memForm" class="memform wrap">
       <input id="memKey" placeholder="topic (e.g. alert_threshold)">
-      <input id="memValue" placeholder="value (e.g. alert above $10,000)">
+      <input id="memValue" placeholder="value (e.g. write in British English)">
       <select id="memCategory" title="Category"></select>
       <select id="memImportance" title="Importance">
         <option value="5">5 critical</option><option value="4">4 high</option><option value="3" selected>3 normal</option><option value="2">2 low</option><option value="1">1 minor</option>
@@ -253,6 +253,8 @@
   <script src="chat-salience.js"></script>
   <script src="events.js"></script>
   <script src="memory.js"></script>
+  <script src="receipts.js"></script>
+  <script src="receipts-ui.js"></script>
   <script src="history-import.js"></script>
   <script src="bridge-client.js"></script>
   <script src="sidepanel.js"></script>

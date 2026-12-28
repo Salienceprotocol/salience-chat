@@ -50,6 +50,13 @@ const DB = (() => {
   async function del(name, id) { await done((await store(name, 'readwrite')).delete(id)); }
   async function byIndex(name, index, value) { return done((await store(name)).index(index).getAll(value)); }
 
+  // Chat title from the first message: up to 60 characters, cut at a word boundary.
+  function chatTitle(text) {
+    const t = String(text || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= 60) return t;
+    const cut = t.slice(0, 60), sp = cut.lastIndexOf(' ');
+    return (sp > 30 ? cut.slice(0, sp) : cut).replace(/[\s,.;:!?-]+$/, '') + '…';
+  }
   const now = () => new Date().toISOString();
   const newId = () => crypto.randomUUID();
   const CATEGORIES = ['preference', 'fact', 'goal', 'instruction', 'project', 'event'];
@@ -169,7 +176,7 @@ const DB = (() => {
     await put('messages', m);
     const s = await get('sessions', sessionId);
     if (s) {
-      if (s.title === 'New chat' && role === 'user') s.title = content.replace(/\s+/g, ' ').slice(0, 60);
+      if (s.title === 'New chat' && role === 'user') s.title = chatTitle(content);
       s.updatedAt = now();
       await put('sessions', s);
     }
@@ -290,6 +297,11 @@ const DB = (() => {
     return rec;
   }
   const getRetrieval = id => get('retrievals', id);
+  async function patchRetrieval(id, patch) {          // 1.2: attach the context receipt to its why-log entry
+    const r = await get('retrievals', id);
+    if (r) await put('retrievals', { ...r, ...patch });
+    return r ? { ...r, ...patch } : null;
+  }
   async function listRetrievals(limit = 30) {
     return (await getAll('retrievals')).sort((a, b) => str(b.ts).localeCompare(str(a.ts))).slice(0, limit);
   }
@@ -441,7 +453,7 @@ const DB = (() => {
     CATEGORIES, BASIS_CONFIDENCE,
     createSession, patchSession, getSession, listSessions, importConversations, deleteSession, addMessage, deleteMessage, patchMessage, allMessagesWithTitles,
     listMemories, upsertMemory, patchMemory, deleteMemory, markUsed, setVector, getAll,
-    replaceEpisode, listEpisode, addRetrieval, getRetrieval, listRetrievals,
+    replaceEpisode, listEpisode, addRetrieval, getRetrieval, patchRetrieval, listRetrievals,
     stats, exportAll, importAll, validId, isoOr, cleanMemory,
   };
 })();
