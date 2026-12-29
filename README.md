@@ -1,7 +1,8 @@
 # Salience Chat
 
-> **Coming soon to the Chrome Web Store.** The source is here; the store listing and the bridge release follow.
-> Developers can use Salience today with the [Python SDK](https://github.com/Salienceprotocol/salience-management).
+> **Live on the Chrome Web Store:** [Salience Chat](https://chromewebstore.google.com/detail/salience-chat/fjnegdkpcloapaljmeeihlffdohoekdp), free.
+> Then install the AI bridge from the [latest release](https://github.com/Salienceprotocol/salience-chat/releases/latest); the panel's
+> **Get started** guide walks you through it. Developers can also use the [Python SDK](https://github.com/Salienceprotocol/salience-management).
 
 (Named Salience Score before version 1.0.0. Internal ids keep the old name: the bridge host `com.localaidata.salience_score_v2`, the install folder `LocalAIData-SalienceScoreV2`, the database `localaidata-salience-score` and `%LOCALAPPDATA%\SalienceScore\codex`, so existing data and installs keep working.)
 

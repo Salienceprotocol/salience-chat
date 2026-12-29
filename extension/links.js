@@ -7,5 +7,7 @@
 globalThis.SALIENCE_LINKS = {
   githubRepo: 'Salienceprotocol/salience-chat',
   bridgeDownload: 'https://github.com/Salienceprotocol/salience-chat/releases/latest',
+  // bridgeSetup: the setup .exe itself (a file of the latest release, same name every version). The guide's main button.
+  bridgeSetup: 'https://github.com/Salienceprotocol/salience-chat/releases/latest/download/Salience-Chat-Setup.exe',
   website: 'https://claude.ai/artifact/AAWwRyayfFgchF5pe3ji6X',
 };

@@ -1,5 +1,5 @@
 {
   "_instructions": "Chrome extension ids allowed to start the bridge. 'dev' is fixed by the 'key' in extension/manifest.json (Load unpacked). After the Chrome Web Store assigns an id, put it in 'store' (32 letters a-p) and rebuild the installer. setup.js writes every non-empty id into the bridge's allowed_origins; with a store id set, the installer points users to the Chrome Web Store listing.",
   "dev": "kfeggdmihjfehfcfnmgkglfdddpcceip",
-  "store": ""
+  "store": "fjnegdkpcloapaljmeeihlffdohoekdp"
 }

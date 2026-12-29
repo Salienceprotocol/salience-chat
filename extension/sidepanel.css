@@ -491,3 +491,17 @@ details.histimport { margin: 8px 0; }
 .rtech td { vertical-align: top; padding: 3px 6px 3px 0; font-size: 11.5px; } .rtech code { word-break: break-all; font-size: 10.5px; }
 .rbtns { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 6px; }
 .rcpt details { margin-top: 8px; } .rcpt summary { cursor: pointer; color: var(--text-2); font-size: 12.5px; }
+
+/* Chat is locked until an AI is connected */
+.composer.locked { opacity: .6; }
+.composer.locked textarea { cursor: not-allowed; }
+.guide .g-must { margin: 0 0 6px; color: var(--text-2); font-weight: 600; }
+.g-step.opt .g-n { border-style: dashed; }
+.guide.g-compact .g-step.done > div > .hint, .guide.g-compact .g-step.done .g-row { display: none; }
+.guide.flash { animation: gflash .9s ease-out; }
+@keyframes gflash { 0% { box-shadow: 0 0 0 0 #ff7a3d88; } 100% { box-shadow: 0 0 0 10px #ff7a3d00; } }
+.sugg:disabled { opacity: .5; cursor: not-allowed; }
+.g-alt { margin-top: 8px; }
+.g-alt summary { cursor: pointer; color: var(--text-2); font-size: 12px; }
+.g-alt[open] summary { margin-bottom: 4px; }
+.guide .g-way { margin-top: 8px; }

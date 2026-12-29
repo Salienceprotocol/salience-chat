@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Salience Chat",
-  "version": "1.2.0",
+  "version": "1.2.2",
   "description": "Chat with Claude or ChatGPT via your own plan. Memory and history stay local; messages and their memories go to the AI you choose.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAlajbwNPiHpzp3I1vEu1jTlZdnjC9kqkZRYnZl2n9gMQobipk5UOY5IfVktIoTjB4is1Bq1raP4FDZ2FhkDmszRMzYL/jFVypOQRxJbcDlBPkeeqC1xzv2x3mvdkv/HAuUZuTR4tgA5vvjQjkMs2xzt0m55DUw81s8yXPJBFS4Dh0KPSRMlDpyNcFzoRZHR0NU5QFepiMORahptmB0OVfayPtchN/EkiDkSxKc4kNdIAGy24wfvR12mQxq+lcWshWJtp7PhC/ijN43XMGxmHdlOmLlIHFPN1Vp+VrVBVNZL4CJN46ahMwq5nVM+1+HLh7yGCsYRd1pJQnyNg0Orpi8QIDAQAB",
   "icons": {"16": "icon16.png", "32": "icon32.png", "48": "icon48.png", "128": "icon128.png"},

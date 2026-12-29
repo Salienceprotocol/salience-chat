@@ -341,7 +341,7 @@ setTheme(localStorage.getItem('theme') || 'system');
 function onModelChange() {
   const v = $('#modelSel').value, { provider } = curModel();
   localStorage.setItem('model', v); localStorage.setItem(`model:${provider}`, v);
-  $('#input').placeholder = `Message ${PROV[provider].name}…  (Enter to send · Shift+Enter new line)`;
+  lockComposer();
   if (state.providers) refreshStatus(); else renderProvChips();
 }
 
@@ -554,6 +554,7 @@ async function send(e) {
   const input = $('#input');
   const text = input.value.trim();
   if (!text || state.busy) return;
+  if (!aiReady(curProv())) { lockComposer(); flashGuide(); return; }   // no chat until an AI is connected
   state.busy = true; $('#sendBtn').disabled = true;
   input.value = '';
 
@@ -606,7 +607,7 @@ async function send(e) {
     }
     if (err.needsLogin || err.bridgeDown) refreshStatus();
   } finally {
-    state.busy = false; $('#sendBtn').disabled = false;
+    state.busy = false; $('#sendBtn').disabled = false; lockComposer();
     box.scrollTop = box.scrollHeight;
   }
 }
@@ -1181,8 +1182,38 @@ let guideTimer = null;
 function guideLinks() {
   const L = globalThis.SALIENCE_LINKS || {};
   const repo = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/.test(L.githubRepo || '') ? L.githubRepo : '';
-  return { download: L.bridgeDownload || L.website || '', direct: !!L.bridgeDownload,
+  return { download: L.bridgeDownload || L.website || '', direct: !!L.bridgeDownload, setup: /^https:\/\/github\.com\//.test(L.bridgeSetup || '') ? L.bridgeSetup : '',
     command: repo ? `irm https://github.com/${repo}/releases/latest/download/install.ps1 | iex` : '' };
+}
+// The pinned Python tools (compat.json) for the optional step 4.
+let guideCompat = null;
+fetch('compat.json').then(r => r.json()).then(c => { guideCompat = c; renderGuide(); }).catch(() => {});
+function guidePip() {
+  const py = (guideCompat && guideCompat.python) || { 'salience-management': '0.2.1', 'salience-receipts': '0.1.0' };
+  return `python -m pip install --user ${Object.entries(py).map(([n, v]) => `${n}==${v}`).join(' ')}`;
+}
+// Chat is allowed only when the selected AI is installed and signed in.
+function aiReady(p) {
+  const a = state.providers && state.providers[p];
+  return !!(a && a.installed && a.loggedIn && !state.expired[p] && aiEnabled()[p]);
+}
+function lockComposer() {
+  const input = $('#input'), btn = $('#sendBtn'), p = curProv(), name = PROV[p].name, ok = aiReady(p);
+  if (!input) return;
+  const other = Object.keys(PROV).find(q => q !== p && aiReady(q));
+  input.disabled = !ok; $('#chatForm').classList.toggle('locked', !ok);
+  if (!state.busy) btn.disabled = !ok;
+  input.placeholder = ok ? `Message ${name}…  (Enter to send · Shift+Enter new line)`
+    : !state.providers ? 'Connect Claude or ChatGPT to start chatting (see Get started above)'
+    : other ? `${name} is not connected. Pick ${PROV[other].name} in the model menu, or sign in to ${name}.`
+    : Object.keys(PROV).some(q => state.providers[q] && state.providers[q].installed) ? 'Sign in to Claude or ChatGPT to start chatting (see Get started above)'
+    : 'Install Claude or ChatGPT to start chatting (see Get started above)';
+  document.querySelectorAll('#messages [data-suggest]').forEach(b => { b.disabled = !ok; });
+}
+function flashGuide() {
+  const g = $('#setupGuide');
+  if (!g || g.classList.contains('hidden')) return;
+  g.scrollIntoView({ block: 'start' }); g.classList.remove('flash'); void g.offsetWidth; g.classList.add('flash');
 }
 function renderGuide() {
   const box = $('#setupGuide');
@@ -1190,8 +1221,13 @@ function renderGuide() {
   const ps = state.providers || {}, en = aiEnabled(), bridgeOk = !!state.providers;
   const ready = p => ps[p] && ps[p].installed && ps[p].loggedIn && !state.expired[p];
   const anyReady = Object.keys(PROV).some(p => en[p] && ready(p));
-  const show = !anyReady && localStorage.getItem('guideHidden') !== '1';
+  // Until one AI is signed in the guide cannot be hidden (chat is locked). After that only the optional step is left,
+  // shown once until Done/Skip (or Hide).
+  const optLeft = localStorage.getItem('guideOptDone') !== '1' && localStorage.getItem('guideHidden') !== '1';
+  const show = !anyReady || optLeft;
   box.classList.toggle('hidden', !show);
+  box.classList.toggle('g-compact', anyReady);
+  lockComposer();
   clearInterval(guideTimer); guideTimer = null;
   if (!show) return;
   if (!bridgeOk) guideTimer = setInterval(() => { if (!document.hidden) refreshStatus(); }, 5000);
@@ -1202,14 +1238,22 @@ function renderGuide() {
   const enabled = Object.keys(PROV).filter(p => en[p]);
   const installedAny = bridgeOk && enabled.some(p => ps[p] && ps[p].installed);
 
+  const wait = '<span class="g-wait"><i></i>Waiting for the bridge… checks every 5 s</span>';
+  const cmdBox = L.command ? `<p class="hint">Open <b>Windows PowerShell</b> (Start menu → type “PowerShell”), paste this line and press Enter.</p>
+       <div class="g-cmd"><code>${esc(L.command)}</code><button type="button" class="btn small" data-g="copy">Copy</button></div>` : '';
   const step1 = bridgeOk ? '<p class="hint">Bridge found on this PC.</p>'
+    : L.setup ? `<p class="hint">Salience Chat reaches Claude and ChatGPT through a small helper on your PC (Windows, no admin rights). Pick one way:</p>
+       ${missing ? '' : `<p class="hint err">The bridge did not answer: ${esc(err.message)}</p>`}
+       ${cmdBox ? `<p class="hint g-way"><b>Quickest:</b> one line in PowerShell, no download, no Windows warning.</p>${cmdBox}` : ''}
+       <p class="hint g-way"><b>Or</b> download the setup and open it from the download bar. If Windows says “Windows protected your PC”,
+       click <b>More info → Run anyway</b> (the setup is not code-signed yet).</p>
+       <div class="g-act"><a class="btn small${cmdBox ? ' ghost' : ''}" href="${esc(L.setup)}" target="_blank" rel="noopener" data-g="setup">Download the setup (.exe)</a>${wait}</div>
+       <p class="hint">The panel moves on by itself when the bridge is installed.</p>`
     : `<p class="hint">Salience Chat reaches Claude and ChatGPT through a small helper on your PC (Windows, no admin rights).</p>
        ${missing ? '' : `<p class="hint err">The bridge did not answer: ${esc(err.message)}</p>`}
-       ${L.command ? `<p class="hint"><b>Quickest:</b> open <b>Windows PowerShell</b> (Start menu → type “PowerShell”), paste this line and press Enter.</p>
-       <div class="g-cmd"><code>${esc(L.command)}</code><button type="button" class="btn small" data-g="copy">Copy</button></div>
-       <p class="hint">Or download the setup instead (Windows may ask you to confirm it: More info → Run anyway).</p>` : ''}
+       ${cmdBox ? cmdBox.replace('<p class="hint">Open', '<p class="hint"><b>Quickest:</b> open') + '<p class="hint">Or download the setup instead (Windows may ask you to confirm it: More info → Run anyway).</p>' : ''}
        <div class="g-act">${L.download ? `<a class="btn small${L.command ? ' ghost' : ''}" href="${esc(L.download)}" target="_blank" rel="noopener">${L.direct ? 'Download setup' : 'Get the setup'}</a>` : ''}
-       <span class="g-wait"><i></i>Waiting for the bridge… checks every 5 s</span></div>`;
+       ${wait}</div>`;
 
   const sizes = { claude: 'about 400 MB', chatgpt: 'about 170 MB download' };
   const rows2 = enabled.map(p => {
@@ -1233,12 +1277,21 @@ function renderGuide() {
   }).join('');
   const step3 = installedAny ? rows3 : '<p class="hint">Sign in with your own Claude or ChatGPT plan. No API key; the sign-in stays with the provider\'s tool.</p>';
 
-  box.innerHTML = `<div class="g-head"><b>Get started</b><span class="hint">3 steps, a few minutes</span>
-      <button type="button" class="btn small ghost" data-g="hide" title="Settings → Show the setup guide brings it back">Hide</button></div>
+  const pip = guidePip();
+  const step4 = `<p class="hint">Not needed to chat: Salience Chat already signs a receipt for every answer. To check receipts yourself,
+       install the Salience SDK and the receipt checker on your PC (Python 3.9 or newer), the exact versions this release was tested with.</p>
+       <div class="g-cmd"><code>${esc(pip)}</code><button type="button" class="btn small" data-g="copypip">Copy</button></div>
+       <div class="g-act"><button type="button" class="btn small${anyReady ? '' : ' ghost'}" data-g="optdone"${anyReady ? '' : ' disabled'}>Done</button>
+       <button type="button" class="btn small ghost" data-g="optdone"${anyReady ? '' : ' disabled'}>Skip</button></div>`;
+
+  box.innerHTML = `<div class="g-head"><b>${anyReady ? 'You are connected' : 'Get started'}</b><span class="hint">${anyReady ? 'one optional step left' : 'connect an AI to start chatting'}</span>
+      ${anyReady ? '<button type="button" class="btn small ghost" data-g="hide" title="Settings → Show the setup guide brings it back">Hide</button>' : ''}</div>
+    ${anyReady ? '' : '<p class="hint g-must">Chat stays locked until Claude or ChatGPT is connected (steps 1 to 3).</p>'}
     <ol class="g-steps">
       <li class="g-step ${st(bridgeOk, true)}"><span class="g-n">${bridgeOk ? '✓' : '1'}</span><div><b>Install the AI bridge</b>${step1}</div></li>
       <li class="g-step ${st(installedAny, bridgeOk)}"><span class="g-n">${installedAny ? '✓' : '2'}</span><div><b>Install Claude or ChatGPT</b>${step2}</div></li>
-      <li class="g-step ${st(false, installedAny)}"><span class="g-n">3</span><div><b>Sign in</b>${step3}</div></li>
+      <li class="g-step ${st(anyReady, installedAny)}"><span class="g-n">${anyReady ? '✓' : '3'}</span><div><b>Sign in</b>${step3}</div></li>
+      <li class="g-step opt ${anyReady ? 'now' : 'later'}"><span class="g-n">4</span><div><b>Optional: SDK and receipt checker</b>${anyReady ? step4 : '<p class="hint">After you are connected.</p>'}</div></li>
     </ol>`;
 }
 $('#setupGuide').addEventListener('click', e => {
@@ -1251,6 +1304,10 @@ $('#setupGuide').addEventListener('click', e => {
     navigator.clipboard.writeText(cmd).then(() => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy'; }, 2000); },
       () => { const c = b.previousElementSibling; if (c) { const r = document.createRange(); r.selectNodeContents(c); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } });
   }
+  else if (b.dataset.g === 'copypip') {
+    navigator.clipboard.writeText(guidePip()).then(() => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy'; }, 2000); }, () => {});
+  }
+  else if (b.dataset.g === 'optdone') { localStorage.setItem('guideOptDone', '1'); renderGuide(); }
   else if (b.dataset.g === 'install') { b.disabled = true; installTool(p); }
   else if (b.dataset.g === 'connect') {
     b.disabled = true;
@@ -1260,7 +1317,7 @@ $('#setupGuide').addEventListener('click', e => {
 });
 $('#showGuide').addEventListener('click', e => {
   e.preventDefault();
-  localStorage.removeItem('guideHidden');
+  localStorage.removeItem('guideHidden'); localStorage.removeItem('guideOptDone');
   renderGuide();
   const s = state.providers ? Object.keys(PROV).some(p => state.providers[p] && state.providers[p].loggedIn) : false;
   $('#guideNote').textContent = s ? ' An AI is already connected, so there is nothing left to set up.' : '';
